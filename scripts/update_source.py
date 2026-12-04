@@ -17,7 +17,7 @@ def get_json(url):
 def write_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\\n")
+        f.write("\n")
 
 def main():
     releases = get_json(UPSTREAM + "/releases?per_page=100")
