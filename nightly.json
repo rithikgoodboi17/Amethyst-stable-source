@@ -7,9 +7,9 @@
   "news": [
     {
       "title": "Amethyst Nightly build",
-      "identifier": "dev.rithikgoodboi17.amethyst-nightly-latest",
-      "caption": "Latest upstream CI IPA artifact. Download ZIP, extract IPA in Files, then share the IPA to LiveContainer. Test build; not stable.",
-      "date": "2026-10-05T23:04:27Z",
+      "identifier": "dev.rithikgoodboi17.amethyst-nightly-37242039920",
+      "caption": "Upstream CI test build. Download the ZIP, extract the IPA in Files, then share the IPA to LiveContainer. Not a stable release.",
+      "date": "2026-10-04T22:58:47Z",
       "tintColor": "#D97706",
       "imageURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
       "url": "https://nightly.link/AngelAuraMC/Amethyst-iOS/actions/artifacts/11379735548.zip"
