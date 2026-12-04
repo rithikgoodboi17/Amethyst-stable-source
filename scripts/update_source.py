@@ -1,84 +1,55 @@
 #!/usr/bin/env python3
-"""Generate an AltStore-compatible source from official Amethyst stable releases."""
+"""Generate separate stable and nightly AltSource feeds for Amethyst iOS."""
 import json
-import os
 import urllib.request
 from datetime import datetime, timezone
 
-UPSTREAM = "https://api.github.com/repos/AngelAuraMC/Amethyst-iOS/releases?per_page=100"
-OUTPUT = "source.json"
-SOURCE_NAME = "Amethyst Stable"
-SOURCE_IDENTIFIER = "dev.rithikgoodboi17.amethyst-stable-source"
-ICON = "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/fastlane/metadata/en-US/ images/app_icon.png"
+UPSTREAM = "https://api.github.com/repos/AngelAuraMC/Amethyst-iOS"
+ICON = "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png"
+STABLE_URL = "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/source.json"
+NIGHTLY_URL = "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/nightly.json"
 
 def get_json(url):
-    request = urllib.request.Request(
-        url,
-        headers={
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "Amethyst-Stable-AltSource"
-        },
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
+    req = urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"Amethyst-AltSource"})
+    with urllib.request.urlopen(req, timeout=30) as response:
         return json.load(response)
 
+def write_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\\n")
+
 def main():
-    releases = get_json(UPSTREAM)
-    stable = [r for r in releases if not r.get("draft") and not r.get("prerelease")]
+    releases = get_json(UPSTREAM + "/releases?per_page=100")
     app = None
-
-    for release in stable:
-        ipa_assets = [
-            asset for asset in release.get("assets", [])
-            if asset.get("name", "").lower().endswith(".ipa")
-            and asset.get("browser_download_url")
-        ]
-        if not ipa_assets:
+    for release in releases:
+        if release.get("draft") or release.get("prerelease"):
             continue
-
-        asset = ipa_assets[0]
-        version = (release.get("tag_name") or release.get("name") or "").strip().lstrip("v")
+        assets = [a for a in release.get("assets", []) if a.get("name", "").lower().endswith(".ipa")]
+        if not assets:
+            continue
+        asset = assets[0]
+        version = (release.get("tag_name") or release.get("name") or "").lstrip("v").strip()
         if not version:
             continue
-        published = release.get("published_at") or datetime.now(timezone.utc).isoformat()
-        size = int(asset.get("size") or 0)
-        app = {
-            "appID": "dev.crystall1ne.amethyst",
-            "name": "Amethyst",
-            "bundleIdentifier": "dev.crystall1ne.amethyst",
-            "developerName": "Amethyst contributors",
-            "subtitle": "Minecraft: Java Edition launcher for iOS",
-            "localizedDescription": "Official stable release of Amethyst for iOS and iPadOS. Download is served directly from the official Amethyst GitHub release.",
-            "iconURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/fastlane/metadata/en-US/images/app_icon.png",
-            "tintColor": "#7B61FF",
-            "category": "games",
-            "versions": [{
-                "version": version,
-                "date": published,
-                "downloadURL": asset["browser_download_url"],
-                "size": size,
-                "versionDescription": release.get("body") or "Official stable release."
-            }]
-        }
+        app = {"appID":"org.angelauramc.amethyst","name":"Amethyst","bundleIdentifier":"org.angelauramc.amethyst","developerName":"Amethyst contributors","subtitle":"Minecraft: Java Edition launcher for iOS","localizedDescription":"Official stable release of Amethyst for iOS and iPadOS.","iconURL":ICON,"tintColor":"#7B61FF","category":"games","versions":[{"version":version,"date":release.get("published_at") or datetime.now(timezone.utc).isoformat(),"downloadURL":asset["browser_download_url"],"size":int(asset.get("size") or 0),"versionDescription":release.get("body") or "Official stable release."}]}
         break
+    write_json("source.json", {"name":"Amethyst Stable","identifier":"dev.rithikgoodboi17.amethyst-stable-source","sourceURL":STABLE_URL,"iconURL":ICON,"apps":[app] if app else [],"news":[]})
 
-    source = {
-        "name": SOURCE_NAME,
-        "identifier": SOURCE_IDENTIFIER,
-        "sourceURL": "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/source.json",
-        "apps": [app] if app else [],
-        "news": []
-    }
-
-    with open(OUTPUT, "w", encoding="utf-8") as file:
-        json.dump(source, file, indent=2, ensure_ascii=False)
-        file.write("\n")
-
-    if app:
-        print(f"Published stable Amethyst {app['versions'][0]['version']} in source.json")
-    else:
-        print("No stable upstream GitHub release with an IPA asset exists yet; source remains valid but empty.")
+    runs = get_json(UPSTREAM + "/actions/runs?branch=main&event=push&per_page=20").get("workflow_runs", [])
+    news = []
+    for run in runs:
+        if run.get("status") != "completed" or run.get("conclusion") != "success":
+            continue
+        artifacts = get_json(UPSTREAM + f"/actions/runs/{run['id']}/artifacts").get("artifacts", [])
+        artifact = next((a for a in artifacts if a.get("name") == "org.angelauramc.amethyst-ios.ipa" and not a.get("expired")), None)
+        if not artifact:
+            continue
+        news.append({"title":"Amethyst Nightly build","identifier":f"dev.rithikgoodboi17.amethyst-nightly-{run['id']}","caption":"Upstream CI test build. Download the ZIP, extract the IPA in Files, then share the IPA to LiveContainer. Not a stable release.","date":run.get("created_at") or datetime.now(timezone.utc).isoformat(),"tintColor":"#D97706","imageURL":ICON,"url":f"https://nightly.link/AngelAuraMC/Amethyst-iOS/actions/artifacts/{artifact['id']}.zip"})
+        break
+    write_json("nightly.json", {"name":"Amethyst Nightly (test builds)","identifier":"dev.rithikgoodboi17.amethyst-nightly-source","sourceURL":NIGHTLY_URL,"iconURL":ICON,"apps":[],"news":news})
+    print("Stable feed:", "IPA available" if app else "waiting for official stable IPA release")
+    print("Nightly feed:", "download link added" if news else "no active upstream IPA artifact found")
 
 if __name__ == "__main__":
     main()
