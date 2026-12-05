@@ -4,5 +4,15 @@
   "sourceURL": "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/source.json",
   "iconURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
   "apps": [],
-  "news": []
-}
+  "news": [
+    {
+      "title": "No official stable IPA published yet",
+      "identifier": "dev.rithikgoodboi17.amethyst-stable-status",
+      "caption": "The stable feed will list Amethyst here when the upstream project publishes an official non-prerelease IPA release. Test builds are kept in the separate Amethyst Nightly source.",
+      "date": "2026-12-05T00:00:00Z",
+      "tintColor": "#7B61FF",
+      "imageURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
+      "url": "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/nightly.json"
+    }
+  ]
+}\n
