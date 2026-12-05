@@ -1,36 +1,13 @@
-name: Update Amethyst AltSources
+name: Legacy Amethyst feed check
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 */6 * * *"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  update-sources:
+  note:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-
-      - name: Generate stable and nightly feeds
-        run: python scripts/update_source.py
-
-      - name: Commit feeds if changed
-        run: |
-          if git diff --quiet -- source.json nightly.json; then
-            echo "Feeds are already up to date."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add source.json nightly.json
-          git commit -m "Update Amethyst AltSources"
-          git push
+      - run: echo "Use the Publish Amethyst IPA files workflow to refresh the feeds and publish direct IPA assets."
