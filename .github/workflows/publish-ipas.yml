@@ -1,0 +1,125 @@
+name: Publish Amethyst IPA files
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 */12 * * *"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find latest successful upstream build and download IPA artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RUN_ID=$(gh api "repos/AngelAuraMC/Amethyst-iOS/actions/runs?branch=main&event=push&per_page=30" --jq '.workflow_runs[] | select(.status=="completed" and .conclusion=="success") | .id' | head -n 1)
+          test -n "$RUN_ID"
+          gh api "repos/AngelAuraMC/Amethyst-iOS/actions/runs/$RUN_ID/artifacts" > artifacts.json
+          FULL_ID=$(jq -r '.artifacts[] | select(.name=="org.angelauramc.amethyst-ios.ipa" and .expired==false) | .id' artifacts.json | head -n 1)
+          SLIM_ID=$(jq -r '.artifacts[] | select(.name=="org.angelauramc.amethyst.slimmed-ios.ipa" and .expired==false) | .id' artifacts.json | head -n 1)
+          test -n "$FULL_ID"
+          test -n "$SLIM_ID"
+          mkdir -p extracted/full extracted/slim
+          gh api "repos/AngelAuraMC/Amethyst-iOS/actions/artifacts/$FULL_ID/zip" > full.zip
+          gh api "repos/AngelAuraMC/Amethyst-iOS/actions/artifacts/$SLIM_ID/zip" > slim.zip
+          unzip -q full.zip -d extracted/full
+          unzip -q slim.zip -d extracted/slim
+          FULL_IPA=$(find extracted/full -type f -name '*.ipa' -print -quit)
+          SLIM_IPA=$(find extracted/slim -type f -name '*.ipa' -print -quit)
+          test -n "$FULL_IPA"
+          test -n "$SLIM_IPA"
+          cp "$FULL_IPA" Amethyst-full.ipa
+          cp "$SLIM_IPA" Amethyst-slimmed.ipa
+          echo "RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+          echo "FULL_SIZE=$(stat -c%s Amethyst-full.ipa)" >> "$GITHUB_ENV"
+          echo "SLIM_SIZE=$(stat -c%s Amethyst-slimmed.ipa)" >> "$GITHUB_ENV"
+          echo "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Publish direct IPA download assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view amethyst-nightly >/dev/null 2>&1; then
+            gh release upload amethyst-nightly Amethyst-full.ipa Amethyst-slimmed.ipa --clobber
+          else
+            gh release create amethyst-nightly Amethyst-full.ipa Amethyst-slimmed.ipa --prerelease --title "Amethyst Nightly IPA builds" --notes "Unmodified IPA files extracted from the official upstream Amethyst iOS GitHub Actions artifacts. Experimental builds; not stable releases. Upstream source: https://github.com/AngelAuraMC/Amethyst-iOS. Source code and GPL-3.0 license: https://github.com/AngelAuraMC/Amethyst-iOS."
+          fi
+
+      - name: Generate AltSource feeds with direct IPA links
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          icon = "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png"
+          base = "https://github.com/rithikgoodboi17/Amethyst-stable-source/releases/download/amethyst-nightly/"
+          run_id = os.environ["RUN_ID"]
+          date = os.environ["BUILD_DATE"]
+          full_size = int(os.environ["FULL_SIZE"])
+          slim_size = int(os.environ["SLIM_SIZE"])
+          def app(name, subtitle, filename, size, variant):
+              return {
+                "appID": "org.angelauramc.amethyst",
+                "name": name,
+                "bundleIdentifier": "org.angelauramc.amethyst",
+                "developerName": "Amethyst contributors",
+                "subtitle": subtitle,
+                "localizedDescription": "Experimental Amethyst iOS nightly build extracted unchanged from the upstream CI artifact. Not an official stable release. Use at your own risk.",
+                "iconURL": icon,
+                "tintColor": "#7B61FF",
+                "category": "games",
+                "versions": [{
+                  "version": "nightly-" + run_id + "-" + variant,
+                  "date": date,
+                  "downloadURL": base + filename,
+                  "size": size,
+                  "versionDescription": "Upstream nightly build. Experimental; not stable. Source: https://github.com/AngelAuraMC/Amethyst-iOS"
+                }]
+              }
+          stable = {
+            "name": "Amethyst Stable (includes clearly labelled nightly until stable release)",
+            "identifier": "dev.rithikgoodboi17.amethyst-stable-source",
+            "sourceURL": "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/source.json",
+            "iconURL": icon,
+            "apps": [app("Amethyst (Nightly — Full)", "Experimental nightly build · Full IPA", "Amethyst-full.ipa", full_size, "full")],
+            "news": [{
+              "title": "This is a nightly build, not a stable release",
+              "identifier": "dev.rithikgoodboi17.amethyst-nightly-warning",
+              "caption": "The upstream project has not published a stable IPA release. This entry is the latest experimental CI build.",
+              "date": date,
+              "tintColor": "#D97706",
+              "imageURL": icon,
+              "url": "https://github.com/AngelAuraMC/Amethyst-iOS"
+            }]
+          }
+          nightly = {
+            "name": "Amethyst Nightly",
+            "identifier": "dev.rithikgoodboi17.amethyst-nightly-source",
+            "sourceURL": "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/nightly.json",
+            "iconURL": icon,
+            "apps": [app("Amethyst (Nightly — Slimmed)", "Experimental nightly build · Smaller slimmed IPA", "Amethyst-slimmed.ipa", slim_size, "slimmed")],
+            "news": []
+          }
+          Path("source.json").write_text(json.dumps(stable, indent=2) + "\n")
+          Path("nightly.json").write_text(json.dumps(nightly, indent=2) + "\n")
+          for f in ("source.json", "nightly.json"):
+              json.loads(Path(f).read_text())
+          PY
+
+      - name: Commit updated feeds
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source.json nightly.json
+          if git diff --cached --quiet; then
+            echo "Feeds unchanged."
+          else
+            git commit -m "Publish Amethyst IPA AltSource entries"
+            git push
+          fi
