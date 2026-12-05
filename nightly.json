@@ -1,27 +1,28 @@
 {
-  "name": "Amethyst Nightly (test builds)",
+  "name": "Amethyst Nightly",
   "identifier": "dev.rithikgoodboi17.amethyst-nightly-source",
   "sourceURL": "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/nightly.json",
   "iconURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
-  "apps": [],
-  "news": [
+  "apps": [
     {
-      "title": "Amethyst Nightly — Full IPA",
-      "identifier": "dev.rithikgoodboi17.amethyst-nightly-37242039920-full",
-      "caption": "Full upstream CI test build. Download the ZIP, extract the IPA in Files, then share the IPA to LiveContainer. Not a stable release.",
-      "date": "2026-10-05T23:04:27Z",
-      "tintColor": "#D97706",
-      "imageURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
-      "url": "https://nightly.link/AngelAuraMC/Amethyst-iOS/actions/artifacts/11379735548.zip"
-    },
-    {
-      "title": "Amethyst Nightly — Slimmed IPA",
-      "identifier": "dev.rithikgoodboi17.amethyst-nightly-37242039920-slimmed",
-      "caption": "Smaller slimmed upstream CI test build. Download the ZIP, extract the IPA in Files, then share the IPA to LiveContainer. Not a stable release.",
-      "date": "2026-10-05T23:04:42Z",
-      "tintColor": "#D97706",
-      "imageURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
-      "url": "https://nightly.link/AngelAuraMC/Amethyst-iOS/actions/artifacts/11379770533.zip"
+      "appID": "org.angelauramc.amethyst",
+      "name": "Amethyst (Nightly — Slimmed)",
+      "bundleIdentifier": "org.angelauramc.amethyst",
+      "developerName": "Amethyst contributors",
+      "subtitle": "Experimental nightly build · Slimmed IPA",
+      "localizedDescription": "Experimental Amethyst iOS nightly build extracted unchanged from the upstream CI artifact. Not an official stable release.",
+      "iconURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
+      "tintColor": "#7B61FF",
+      "category": "games",
+      "versions": [
+        {
+          "version": "nightly-37242039920-slimmed",
+          "date": "2026-10-05T23:04:27Z",
+          "downloadURL": "https://github.com/rithikgoodboi17/Amethyst-stable-source/releases/download/amethyst-nightly/Amethyst-slimmed.ipa",
+          "versionDescription": "Experimental upstream CI build; not stable. Source code and GPL-3.0 license: https://github.com/AngelAuraMC/Amethyst-iOS"
+        }
+      ]
     }
-  ]
+  ],
+  "news": []
 }
