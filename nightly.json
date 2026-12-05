@@ -6,13 +6,22 @@
   "apps": [],
   "news": [
     {
-      "title": "Amethyst Nightly build",
-      "identifier": "dev.rithikgoodboi17.amethyst-nightly-37242039920",
-      "caption": "Upstream CI test build. Download the ZIP, extract the IPA in Files, then share the IPA to LiveContainer. Not a stable release.",
-      "date": "2026-10-04T22:58:47Z",
+      "title": "Amethyst Nightly — Full IPA",
+      "identifier": "dev.rithikgoodboi17.amethyst-nightly-37242039920-full",
+      "caption": "Full upstream CI test build. Download the ZIP, extract the IPA in Files, then share the IPA to LiveContainer. Not a stable release.",
+      "date": "2026-10-05T23:04:27Z",
       "tintColor": "#D97706",
       "imageURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
       "url": "https://nightly.link/AngelAuraMC/Amethyst-iOS/actions/artifacts/11379735548.zip"
+    },
+    {
+      "title": "Amethyst Nightly — Slimmed IPA",
+      "identifier": "dev.rithikgoodboi17.amethyst-nightly-37242039920-slimmed",
+      "caption": "Smaller slimmed upstream CI test build. Download the ZIP, extract the IPA in Files, then share the IPA to LiveContainer. Not a stable release.",
+      "date": "2026-10-05T23:04:42Z",
+      "tintColor": "#D97706",
+      "imageURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
+      "url": "https://nightly.link/AngelAuraMC/Amethyst-iOS/actions/artifacts/11379770533.zip"
     }
   ]
-}
+}\n
