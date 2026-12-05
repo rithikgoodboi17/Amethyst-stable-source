@@ -1,35 +1,36 @@
 {
-  "name": "Amethyst Stable (nightly listed until stable release)",
+  "name": "Amethyst Stable (includes clearly labelled nightly until stable release)",
   "identifier": "dev.rithikgoodboi17.amethyst-stable-source",
   "sourceURL": "https://raw.githubusercontent.com/rithikgoodboi17/Amethyst-stable-source/main/source.json",
   "iconURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
   "apps": [
     {
       "appID": "org.angelauramc.amethyst",
-      "name": "Amethyst (Nightly — Full)",
+      "name": "Amethyst (Nightly \u2014 Full)",
       "bundleIdentifier": "org.angelauramc.amethyst",
       "developerName": "Amethyst contributors",
-      "subtitle": "Experimental nightly build · Full IPA",
-      "localizedDescription": "Experimental Amethyst iOS nightly build extracted unchanged from the upstream CI artifact. Not an official stable release.",
+      "subtitle": "Experimental nightly build \u00b7 Full IPA",
+      "localizedDescription": "Experimental Amethyst iOS nightly build extracted unchanged from the upstream CI artifact. Not an official stable release. Use at your own risk.",
       "iconURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
       "tintColor": "#7B61FF",
       "category": "games",
       "versions": [
         {
           "version": "nightly-37242039920-full",
-          "date": "2026-10-05T23:04:27Z",
+          "date": "2026-12-05T14:02:24Z",
           "downloadURL": "https://github.com/rithikgoodboi17/Amethyst-stable-source/releases/download/amethyst-nightly/Amethyst-full.ipa",
-          "versionDescription": "Experimental upstream CI build; not stable. Source code and GPL-3.0 license: https://github.com/AngelAuraMC/Amethyst-iOS"
+          "size": 191972732,
+          "versionDescription": "Upstream nightly build. Experimental; not stable. Source: https://github.com/AngelAuraMC/Amethyst-iOS"
         }
       ]
     }
   ],
   "news": [
     {
-      "title": "Nightly build — not a stable release",
+      "title": "This is a nightly build, not a stable release",
       "identifier": "dev.rithikgoodboi17.amethyst-nightly-warning",
-      "caption": "The upstream project has not published an official stable IPA release. This app entry is an experimental nightly build.",
-      "date": "2026-10-05T23:04:27Z",
+      "caption": "The upstream project has not published a stable IPA release. This entry is the latest experimental CI build.",
+      "date": "2026-12-05T14:02:24Z",
       "tintColor": "#D97706",
       "imageURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
       "url": "https://github.com/AngelAuraMC/Amethyst-iOS"

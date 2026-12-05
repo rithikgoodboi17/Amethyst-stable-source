@@ -6,20 +6,21 @@
   "apps": [
     {
       "appID": "org.angelauramc.amethyst",
-      "name": "Amethyst (Nightly — Slimmed)",
+      "name": "Amethyst (Nightly \u2014 Slimmed)",
       "bundleIdentifier": "org.angelauramc.amethyst",
       "developerName": "Amethyst contributors",
-      "subtitle": "Experimental nightly build · Slimmed IPA",
-      "localizedDescription": "Experimental Amethyst iOS nightly build extracted unchanged from the upstream CI artifact. Not an official stable release.",
+      "subtitle": "Experimental nightly build \u00b7 Smaller slimmed IPA",
+      "localizedDescription": "Experimental Amethyst iOS nightly build extracted unchanged from the upstream CI artifact. Not an official stable release. Use at your own risk.",
       "iconURL": "https://raw.githubusercontent.com/AngelAuraMC/Amethyst-iOS/main/Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png",
       "tintColor": "#7B61FF",
       "category": "games",
       "versions": [
         {
           "version": "nightly-37242039920-slimmed",
-          "date": "2026-10-05T23:04:27Z",
+          "date": "2026-12-05T14:02:24Z",
           "downloadURL": "https://github.com/rithikgoodboi17/Amethyst-stable-source/releases/download/amethyst-nightly/Amethyst-slimmed.ipa",
-          "versionDescription": "Experimental upstream CI build; not stable. Source code and GPL-3.0 license: https://github.com/AngelAuraMC/Amethyst-iOS"
+          "size": 33925380,
+          "versionDescription": "Upstream nightly build. Experimental; not stable. Source: https://github.com/AngelAuraMC/Amethyst-iOS"
         }
       ]
     }
